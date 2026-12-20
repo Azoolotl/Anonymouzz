@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "anonymouzz",
+  "version": "${version}",
+  "name": "Anonymouzz",
+  "description": "Anonymouzz Fabric mod.",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
