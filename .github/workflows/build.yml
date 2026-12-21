@@ -67,8 +67,22 @@ jobs:
 
           RESOURCE_ROOT="$(find "$EXTRACT_DIR" -type d -path '*/src/main/resources' -print -quit || true)"
           if [[ -n "$RESOURCE_ROOT" ]]; then
-            echo "Copying resources from: $RESOURCE_ROOT"
+            echo "Copying common resources from: $RESOURCE_ROOT"
             cp -a "$RESOURCE_ROOT/." src/main/resources/
+          fi
+
+          CLIENT_JAVA_ROOT="$(find "$EXTRACT_DIR" -type d -path '*/src/client/java' -print -quit || true)"
+          if [[ -n "$CLIENT_JAVA_ROOT" ]]; then
+            echo "Copying client Java sources from: $CLIENT_JAVA_ROOT"
+            mkdir -p src/client/java
+            cp -a "$CLIENT_JAVA_ROOT/." src/client/java/
+          fi
+
+          CLIENT_RESOURCE_ROOT="$(find "$EXTRACT_DIR" -type d -path '*/src/client/resources' -print -quit || true)"
+          if [[ -n "$CLIENT_RESOURCE_ROOT" ]]; then
+            echo "Copying client resources from: $CLIENT_RESOURCE_ROOT"
+            mkdir -p src/client/resources
+            cp -a "$CLIENT_RESOURCE_ROOT/." src/client/resources/
           fi
 
           # If the archive stores metadata outside src/main/resources, use it.
@@ -85,8 +99,10 @@ jobs:
             sed -n '1,260p' "$ORIGINAL_BUILD"
           fi
           find "$EXTRACT_DIR" -maxdepth 3 -type f \( -name gradle.properties -o -name settings.gradle -o -name settings.gradle.kts \) -print
-          echo "Java files available for compilation:"
+          echo "Main Java files available for compilation:"
           find src/main/java -type f -name '*.java' -print | sort | sed -n '1,240p'
+          echo "Client Java files available for compilation:"
+          find src/client/java -type f -name '*.java' -print | sort | sed -n '1,240p'
           echo "Mod metadata:"
           cat src/main/resources/fabric.mod.json
 
