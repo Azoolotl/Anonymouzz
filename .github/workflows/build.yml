@@ -79,13 +79,32 @@ jobs:
             fi
           fi
 
+          ORIGINAL_BUILD="$(find "$EXTRACT_DIR" -maxdepth 3 -type f -name build.gradle -print -quit || true)"
+          if [[ -n "$ORIGINAL_BUILD" ]]; then
+            echo "Original source project's build.gradle:"
+            sed -n '1,260p' "$ORIGINAL_BUILD"
+          fi
+          find "$EXTRACT_DIR" -maxdepth 3 -type f \( -name gradle.properties -o -name settings.gradle -o -name settings.gradle.kts \) -print
           echo "Java files available for compilation:"
           find src/main/java -type f -name '*.java' -print | sort | sed -n '1,240p'
           echo "Mod metadata:"
           cat src/main/resources/fabric.mod.json
 
-      - name: Compile and remap mod
-        run: gradle --no-daemon clean build --stacktrace
+      - name: Compile and remap mod (retry transient repository errors)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt $attempt of 3"
+            if gradle --no-daemon clean build --stacktrace; then
+              exit 0
+            fi
+            if [[ "$attempt" -lt 3 ]]; then
+              echo "Build attempt failed; waiting briefly before retrying with cached dependencies."
+              sleep "$((attempt * 12))"
+            fi
+          done
+          exit 1
 
       - name: Upload remapped mod JAR
         uses: actions/upload-artifact@v7
