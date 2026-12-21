@@ -99,6 +99,15 @@ jobs:
             sed -n '1,260p' "$ORIGINAL_BUILD"
           fi
           find "$EXTRACT_DIR" -maxdepth 3 -type f \( -name gradle.properties -o -name settings.gradle -o -name settings.gradle.kts \) -print
+          # Minecraft 1.21.11 Yarn build.6 remaps the old master(SoundEvent,float,float)
+          # factory name to ui(SoundEvent,float,float); keep the voice sound behavior
+          # while adapting the uploaded source to the project's selected mappings.
+          VOICE_CLIENT="src/client/java/com/theanonymous/client/VoiceClient.java"
+          if [[ -f "$VOICE_CLIENT" ]] && grep -q 'PositionedSoundInstance\.master(' "$VOICE_CLIENT"; then
+            sed -i 's/PositionedSoundInstance\.master(/PositionedSoundInstance.ui(/g' "$VOICE_CLIENT"
+            echo "Patched outdated PositionedSoundInstance.master calls to ui in VoiceClient.java"
+          fi
+
           echo "Main Java files available for compilation:"
           find src/main/java -type f -name '*.java' -print | sort | sed -n '1,240p'
           echo "Client Java files available for compilation:"
