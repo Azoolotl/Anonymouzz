@@ -11,8 +11,16 @@ base {
 }
 
 repositories {
-    // Loom provides the Minecraft and Fabric Maven repositories.
-    // Add third-party Maven repositories here only when the source needs them.
+    // Mirrors help avoid transient Maven Central HTTP 429 rate limits on CI.
+    maven {
+        name = "GoogleMavenCentralMirror"
+        url = uri("https://maven-central.storage-download.googleapis.com/maven2/")
+    }
+    maven {
+        name = "AliyunMavenCentralMirror"
+        url = uri("https://maven.aliyun.com/repository/central")
+    }
+    mavenCentral()
 }
 
 dependencies {
